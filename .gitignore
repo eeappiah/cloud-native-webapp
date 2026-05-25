@@ -1,5 +1,4 @@
 .env
 __pycache__/
 .venv
-.terraform
-.terraform.lock.hcl
+.terraform*
