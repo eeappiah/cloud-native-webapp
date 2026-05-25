@@ -2,6 +2,7 @@
 Boba commodities - tech test
 
 TO - DO
-Python app - update this
-Webserver - create this
+Python app/Webserver - DONE
 Dockerfile - amend this
+docker build - next
+docker compose works - need to try afterwards

@@ -133,7 +133,7 @@ def index():
         db_ok=db_ok,
     )
 
-@app.route("/health")
+@app.route("/healthz")
 @metrics.do_not_track()
 def health():
     """
@@ -143,7 +143,7 @@ def health():
     """
     return jsonify({"status": "ok"}), 200
 
-@app.route("/ready")
+@app.route("/readyz")
 @metrics.do_not_track()
 def ready():
     """
