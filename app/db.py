@@ -15,8 +15,12 @@ DB_CONFIG = {
     "connection_timeout": 5,
 }
 
+_db_initialised = False
+
+
 def get_connection():
     return mysql.connector.connect(**DB_CONFIG)
+
 
 def init_db():
     """Create the visits table if it does not exist."""
@@ -32,9 +36,27 @@ def init_db():
     cur.close()
     conn.close()
     logger.info("Database initialised")
-    
+
+
+def ensure_db_ready():
+    """
+    Creates the visits table if it has not been created yet.
+    Called via @app.before_request on every request.
+    Each Gunicorn worker process runs this independently.
+    The flag prevents repeated init calls within the same worker.
+    """
+    global _db_initialised
+    if _db_initialised:
+        return
+    try:
+        init_db()
+        _db_initialised = True
+    except Error as exc:
+        logger.warning("ensure_db_ready failed: %s", exc)
+
+
 def init_db_with_retry():
-    """Retry DB init on startup - the DB container may not be ready yet."""
+    """Retry DB init on startup with exponential backoff."""
     for attempt in range(5):
         try:
             init_db()

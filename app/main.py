@@ -4,7 +4,7 @@ from mysql.connector import Error
 from prometheus_flask_exporter import PrometheusMetrics
 
 from logger import get_logger
-from db import get_connection, init_db_with_retry
+from db import get_connection, ensure_db_ready
 
 logger = get_logger(__name__)
 
@@ -107,6 +107,10 @@ TEMPLATE = """
 </html>
 """
 
+@app.before_request
+def startup():
+    ensure_db_ready()
+
 @app.route("/")
 def index():
     visits = None
@@ -133,25 +137,16 @@ def index():
         db_ok=db_ok,
     )
 
+
 @app.route("/healthz")
 @metrics.do_not_track()
 def health():
-    """
-    Liveness probe.
-    Returns 200 as long as the process is alive.
-    If this fails, Kubernetes restarts the pod.
-    """
     return jsonify({"status": "ok"}), 200
+
 
 @app.route("/readyz")
 @metrics.do_not_track()
 def ready():
-    """
-    Readiness probe.
-    Kubernetes calls this before sending traffic to this pod.
-    Returns 503 when the DB is unreachable so the pod is
-    removed from the load balancer until the DB comes back.
-    """
     try:
         conn = get_connection()
         conn.ping(reconnect=False)
@@ -161,12 +156,12 @@ def ready():
         logger.warning("Readiness check failed: %s", exc)
         return jsonify({"status": "not ready", "db": "unreachable"}), 503
 
+
 @app.route("/version")
 def version():
-    """Returns the running version. Used to verify a GitOps deploy worked."""
     return jsonify({"version": os.getenv("APP_VERSION", "dev")}), 200
 
+
 if __name__ == "__main__":
-    init_db_with_retry()
     port = int(os.getenv("PORT", "8080"))
     app.run(host="0.0.0.0", port=port)
