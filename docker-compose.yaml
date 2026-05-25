@@ -1,0 +1,32 @@
+services:
+
+  db:
+    image: mysql:8.0
+    container_name: db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: webapp
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pass
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpass"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  webapp:
+    build: ./app
+    container_name: webapp
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: db
+      DB_NAME: webapp
+      DB_USER: user
+      DB_PASSWORD: pass
+      APP_VERSION: compose-local-dev
+    depends_on:
+      db:
+        condition: service_healthy

@@ -10,7 +10,7 @@ DB_CONFIG = {
     "host":               os.getenv("DB_HOST", "localhost"),
     "port":               int(os.getenv("DB_PORT", "3306")),
     "database":           os.getenv("DB_NAME", "webapp"),
-    "user":               os.getenv("DB_USER", "webappuser"),
+    "user":               os.getenv("DB_USER", "user"),
     "password":           os.getenv("DB_PASSWORD", ""),
     "connection_timeout": 5,
 }
@@ -23,7 +23,6 @@ def get_connection():
 
 
 def init_db():
-    """Create the visits table if it does not exist."""
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""
@@ -39,12 +38,6 @@ def init_db():
 
 
 def ensure_db_ready():
-    """
-    Creates the visits table if it has not been created yet.
-    Called via @app.before_request on every request.
-    Each Gunicorn worker process runs this independently.
-    The flag prevents repeated init calls within the same worker.
-    """
     global _db_initialised
     if _db_initialised:
         return
@@ -56,7 +49,6 @@ def ensure_db_ready():
 
 
 def init_db_with_retry():
-    """Retry DB init on startup with exponential backoff."""
     for attempt in range(5):
         try:
             init_db()
