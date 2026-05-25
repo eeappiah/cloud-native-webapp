@@ -107,18 +107,20 @@ TEMPLATE = """
 </html>
 """
 
+
 @app.before_request
 def startup():
     ensure_db_ready()
 
+
 @app.route("/")
 def index():
     visits = None
-    db_ok  = False
+    db_ok = False
 
     try:
         conn = get_connection()
-        cur  = conn.cursor()
+        cur = conn.cursor()
         cur.execute("INSERT INTO visits (visited_at) VALUES (NOW())")
         conn.commit()
         cur.execute("SELECT COUNT(*) FROM visits")
