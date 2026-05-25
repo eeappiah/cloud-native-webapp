@@ -2,7 +2,7 @@ FROM python:3.12.12-slim AS builder
 
 WORKDIR /build
 
-COPY app/requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 FROM python:3.12.12-slim AS runtime
@@ -14,7 +14,7 @@ WORKDIR /app
 
 COPY --from=builder /install /usr/local
 
-COPY --chown=appuser:appgroup app/ .
+COPY --chown=appuser:appgroup ./ .
 
 USER appuser
 
@@ -24,6 +24,7 @@ CMD ["gunicorn", \
      "--bind",           "0.0.0.0:8080", \
      "--workers",        "2", \
      "--timeout",        "30", \
+     "--keep-alive",     "2", \
      "--access-logfile", "-", \
      "--error-logfile",  "-", \
      "main:app"]
