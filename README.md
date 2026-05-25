@@ -1,17 +1,19 @@
-# cloud-native-webapp
+# Cloud-Native-Webapp
 Boba commodities - tech test
 
-TO - DO
-
-App -
+## DONE 
+This is the list I was able to run and test:
+    
     Python app/Webserver - DONE
     Dockerfile - DONE
     docker build works - DONE - Dockerfile is correct  
     docker run works              DONE - container runs correctly
     docker compose with MySQL     DONE - full stack works end to end
+    Terraform code - Done but needs some testing with actual aws config
+    Helm should work not tested but potential be tested locally - possibly
 
-Infra -
-    Terraform code - wip
+## TO DO
+
 ## Infrastructure validation
 
 The Terraform configuration has been validated locally with:
